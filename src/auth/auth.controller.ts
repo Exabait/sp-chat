@@ -1,8 +1,6 @@
 import {
   Body,
-  ConflictException,
   Controller,
-  Headers,
   NotFoundException,
   Post,
   Session,
@@ -26,23 +24,7 @@ export class AuthController {
   }
 
   @Post('login')
-  async login(
-    @Body() loginDto: LoginDto,
-    @Session() session: any,
-    @Headers('authorization') authorization: string,
-  ) {
-    const token = authorization?.split(' ')[1];
-    const sessionId =
-      session.sessionId ||
-      (await this.authService.getSessionIdFromToken(token));
-
-    if (sessionId) {
-      const isSessionValid = await this.authService.verifySession(sessionId);
-      if (isSessionValid) {
-        throw new ConflictException('User already logged in');
-      }
-    }
-
+  async login(@Body() loginDto: LoginDto, @Session() session: any) {
     const user = await this.usersService.findByEmail(loginDto.email);
     if (!user) {
       throw new NotFoundException('User not found');

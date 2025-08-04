@@ -41,30 +41,4 @@ export class AuthService {
   createSessionToken(sessionId: string) {
     return this.jwtService.sign({ sessionId });
   }
-
-  getSessionIdFromToken(token: string) {
-    try {
-      const { sessionId } = this.jwtService.verify(token);
-      return sessionId;
-    } catch (error) {
-      console.log(error);
-      return null;
-    }
-  }
-
-  async verifySession(sessionId: string) {
-    try {
-      const session = await this.getSession(sessionId);
-      if (!session) {
-        return false;
-      }
-      if (session.expires_at < new Date()) {
-        return false;
-      }
-      return true;
-    } catch (error) {
-      console.log(error);
-      return false;
-    }
-  }
 }
